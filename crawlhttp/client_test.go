@@ -204,3 +204,28 @@ func TestNew_GateEndsWithTheContext(t *testing.T) {
 
 	require.ErrorIs(t, err, context.DeadlineExceeded)
 }
+
+func TestTransport_AddsHeadersAndSendsThroughNext(t *testing.T) {
+	t.Parallel()
+
+	var got http.Header
+	srv := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { got = r.Header }))
+	t.Cleanup(srv.Close)
+	var sent atomic.Int32
+	next := roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		sent.Add(1)
+		return http.DefaultTransport.RoundTrip(r)
+	})
+	hc := &http.Client{Transport: crawlhttp.Transport(next)}
+
+	send(t, hc, http.MethodGet, srv.URL, http.Header{"User-Agent": {"tales-ingest/1"}, "Sec-Ch-Ua": nil})
+
+	require.Equal(t, int32(1), sent.Load())
+	require.Equal(t, "tales-ingest/1", got.Get("User-Agent"))
+	require.NotContains(t, got, "Sec-Ch-Ua", "a nil value drops the header")
+	require.Equal(t, "navigate", got.Get("Sec-Fetch-Mode"))
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }

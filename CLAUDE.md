@@ -8,7 +8,7 @@ Shared Go packages for the yama6a services. Module `github.com/yama6a/gokit/v2`,
 |---|---|
 | `anthropic/`, `openai/`, `gemini/` | one LLM client per provider on `net/http`: request and response types, prices and cost per call, `APIError` with the quota rule, `RetryOn`. `testdata/` holds recorded API answers |
 | `retryhttp/` | `http.RoundTripper` that retries by a `Policy` from the request context or from `WithDefaultPolicy`, and `ParseRetryAfter` |
-| `crawlhttp/` | `New`: the `*http.Client` of a crawler, with Chrome headers, retries and a wait between two requests to one host |
+| `crawlhttp/` | `New`: the `*http.Client` of a crawler, with Chrome headers, retries and a wait between two requests to one host. `Transport`: the header layer alone |
 | `httpclient/` | `Send`: one request with a bounded answer body, `ErrTooLarge` and `*StatusError` |
 | `httpserver/` | root mux with probes and `/metrics`, server timeouts and graceful shutdown, request middleware, CORS, bearer auth, problem answers, `WriteJSON`, `DecodeJSON`, `ClientIP` |
 | `oapivalidate/` | middleware that checks requests against an OpenAPI spec and answers a broken request with a problem |

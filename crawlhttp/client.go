@@ -33,7 +33,7 @@ func New(o Options) *http.Client {
 		timeout += d
 	}
 	retrying := retryhttp.New(next, retryhttp.WithDefaultPolicy(retryhttp.Policy{Delays: o.RetryDelays, RetryOn: retryOn}))
-	return &http.Client{Timeout: timeout, Transport: browser{next: retrying}}
+	return &http.Client{Timeout: timeout, Transport: Transport(retrying)}
 }
 
 // retryOn also retries the timeout of one attempt, which retryhttp.DefaultRetryOn reads as the end of the request

@@ -72,6 +72,7 @@ b, err := httpclient.Send(hc, req, 2<<20)
 - Every other method carries an `Accept` that puts JSON first, and no fetch metadata.
 - The Chrome version follows the two-week release schedule from the clock, so the `User-Agent` does not age.
 - `Accept-Language` asks for Swedish first.
+- `Transport(next)` is the header layer alone. A crawler with its own transport, retries and waits wraps that transport in it. A request header with a nil value drops that browser header.
 - The client leaves `Accept-Encoding` to the Transport, which asks for gzip and decompresses the answer.
 - It retries a transport error, a 429 and a 5xx after each entry of `RetryDelays`. It also retries an attempt that hit `AttemptTimeout`. A `Retry-After` header replaces the delay, capped at the last entry.
 - `Timeout` allows every attempt its full `AttemptTimeout` plus the delays.

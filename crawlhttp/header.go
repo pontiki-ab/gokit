@@ -12,7 +12,13 @@ const (
 	acceptLanguage = "sv-SE,sv;q=0.9,en-US;q=0.8,en;q=0.7"
 )
 
-// browser adds the headers of desktop Chrome on Windows to each request. A header the request sets wins.
+// Transport returns a RoundTripper that adds the headers of desktop Chrome on Windows to each request, then sends it
+// through next. A header the request sets wins. It is the header layer of New for a crawler that keeps its own
+// transport, retries and waits.
+func Transport(next http.RoundTripper) http.RoundTripper {
+	return browser{next: next}
+}
+
 type browser struct {
 	next http.RoundTripper
 }
