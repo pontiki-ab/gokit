@@ -52,6 +52,35 @@ func TestMiddleware_LogsRequest(t *testing.T) {
 	require.Contains(t, fields, "duration")
 }
 
+func TestRequestLogger_LogsRoutePattern(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		path string
+		want string
+	}{
+		{name: "matched route", path: "/v1/brands/123", want: "/v1/brands/{id}"},
+		{name: "unknown path", path: "/nope", want: ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			core, logs := observer.New(zap.InfoLevel)
+			r := chi.NewRouter()
+			r.Use(httpserver.Middleware(zap.New(core))...)
+			r.Get("/v1/brands/{id}", func(http.ResponseWriter, *http.Request) {})
+
+			r.ServeHTTP(httptest.NewRecorder(), newRequest(t, http.MethodGet, tt.path))
+
+			entries := logs.All()
+			require.Len(t, entries, 1)
+			require.Equal(t, tt.want, entries[0].ContextMap()["route"])
+		})
+	}
+}
+
 func TestMiddleware_GeneratesRequestID(t *testing.T) {
 	t.Parallel()
 
