@@ -177,3 +177,34 @@ func TestVerifier_ChecksAreIndependent(t *testing.T) {
 		})
 	}
 }
+
+func TestNewForHosts_AcceptsEachListedHost(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name      string
+		hostnames []string
+		host      string
+		wantErr   error
+	}{
+		{"first host", []string{testHost, "example.test"}, testHost, nil},
+		{"second host", []string{testHost, "example.test"}, "example.test", nil},
+		{"other host", []string{testHost, "example.test"}, "example.com", turnstile.ErrFailed},
+		{"no list", nil, "example.com", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			srv := newServer(t, `{"success":true,"hostname":"`+tt.host+`","action":"contact"}`, nil)
+
+			err := turnstile.NewForHosts(srv.Client(), srv.URL, "secret", tt.hostnames, "contact").Verify(t.Context(), "tok", "")
+
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+		})
+	}
+}

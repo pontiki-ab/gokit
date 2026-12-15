@@ -30,7 +30,7 @@ type Verifier struct {
 	client    *http.Client
 	verifyURL string
 	secret    string
-	hostname  string
+	hostnames []string
 	actions   []string
 }
 
@@ -38,7 +38,17 @@ type Verifier struct {
 // action match one of them. An empty hostname and no actions turn off the checks, which a local run needs because
 // the test secret key answers the host example.com and no action.
 func New(hc *http.Client, verifyURL, secret, hostname string, actions ...string) *Verifier {
-	return &Verifier{client: hc, verifyURL: verifyURL, secret: secret, hostname: hostname, actions: actions}
+	var hostnames []string
+	if hostname != "" {
+		hostnames = []string{hostname}
+	}
+	return NewForHosts(hc, verifyURL, secret, hostnames, actions...)
+}
+
+// NewForHosts returns a Verifier for a widget that several sites share. The token's host must match one of
+// hostnames. Empty hostnames turn off the host check. The actions work as in New.
+func NewForHosts(hc *http.Client, verifyURL, secret string, hostnames []string, actions ...string) *Verifier {
+	return &Verifier{client: hc, verifyURL: verifyURL, secret: secret, hostnames: hostnames, actions: actions}
 }
 
 // Verify returns nil when Cloudflare accepts token. remoteIP may be empty. Cloudflare accepts a token once.
@@ -56,7 +66,7 @@ func (v *Verifier) Verify(ctx context.Context, token, remoteIP string) error {
 	if !got.Success {
 		return fmt.Errorf("%w: codes %v", ErrFailed, got.ErrorCodes)
 	}
-	if v.hostname != "" && got.Hostname != v.hostname {
+	if len(v.hostnames) > 0 && !slices.Contains(v.hostnames, got.Hostname) {
 		return fmt.Errorf("%w: token for host %q", ErrFailed, got.Hostname)
 	}
 	if len(v.actions) > 0 && !slices.Contains(v.actions, got.Action) {
