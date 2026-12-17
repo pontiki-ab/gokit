@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap/zapcore"
 
-	"github.com/yama6a/gokit/v2/flagenv"
+	"github.com/yama6a/gokit/v3/flagenv"
 )
 
 type settings struct {

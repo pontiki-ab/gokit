@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/yama6a/gokit/v2/httpserver"
+	"github.com/yama6a/gokit/v3/httpserver"
 )
 
 // ProblemCode is the code member of the 429 problem.

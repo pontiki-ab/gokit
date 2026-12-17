@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"github.com/yama6a/gokit/v2/ratelimit"
+	"github.com/yama6a/gokit/v3/ratelimit"
 )
 
 func policy(rule, window string, quota, count int, reset time.Duration) ratelimit.Policy {

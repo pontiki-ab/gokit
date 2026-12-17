@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/yama6a/gokit/v2/httpclient"
+	"github.com/yama6a/gokit/v3/httpclient"
 )
 
 // VerifyURL is the siteverify endpoint of Cloudflare.

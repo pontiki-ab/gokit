@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
 
-	"github.com/yama6a/gokit/v2/httpserver"
-	"github.com/yama6a/gokit/v2/oapivalidate"
+	"github.com/yama6a/gokit/v3/httpserver"
+	"github.com/yama6a/gokit/v3/oapivalidate"
 )
 
 const spec = `

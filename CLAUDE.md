@@ -1,6 +1,6 @@
 # gokit
 
-Shared Go packages for the yama6a services. Module `github.com/yama6a/gokit/v2`, Go 1.27, no binary. Read [README.md](README.md) first. It holds the rules a caller of each package must know, and the release policy.
+Shared Go packages for the yama6a services. Module `github.com/yama6a/gokit/v3`, Go 1.27, no binary. Read [README.md](README.md) first. It holds the rules a caller of each package must know, and the release policy.
 
 ## Layout
 
@@ -10,7 +10,7 @@ Shared Go packages for the yama6a services. Module `github.com/yama6a/gokit/v2`,
 | `retryhttp/` | `http.RoundTripper` that retries by a `Policy` from the request context or from `WithDefaultPolicy`, and `ParseRetryAfter` |
 | `crawlhttp/` | `New`: the `*http.Client` of a crawler, with Chrome headers, retries and a wait between two requests to one host. `Transport`: the header layer alone |
 | `httpclient/` | `Send`: one request with a bounded answer body, `ErrTooLarge` and `*StatusError` |
-| `httpserver/` | root mux with probes and `/metrics`, server timeouts and graceful shutdown, request middleware, CORS, bearer auth, problem answers, `WriteJSON`, `DecodeJSON`, `ClientIP` |
+| `httpserver/` | root mux with probes and `/metrics`, server timeouts and graceful shutdown, request middleware, CORS, bearer auth, problem answers, `WriteJSON`, `WriteError`, `ReadJSON`, `DecodeJSON`, `ReadBody`, `ClientIP` |
 | `oapivalidate/` | middleware that checks requests against an OpenAPI spec and answers a broken request with a problem |
 | `fault/` | error classes, the HTTP status of each class, and the client-safe detail text |
 | `googleid/` | Google ID token check |

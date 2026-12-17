@@ -11,7 +11,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/testutil"
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
-	"github.com/yama6a/gokit/v2/ratelimit"
+	"github.com/yama6a/gokit/v3/ratelimit"
 	"go.uber.org/zap"
 )
 

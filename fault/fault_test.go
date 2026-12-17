@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/yama6a/gokit/v2/fault"
+	"github.com/yama6a/gokit/v3/fault"
 )
 
 func TestNew(t *testing.T) {

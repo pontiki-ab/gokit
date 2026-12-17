@@ -8,7 +8,7 @@ import (
 	"github.com/go-chi/cors"
 	"github.com/stretchr/testify/require"
 
-	"github.com/yama6a/gokit/v2/httpserver"
+	"github.com/yama6a/gokit/v3/httpserver"
 )
 
 func TestCORS(t *testing.T) {

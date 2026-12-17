@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/yama6a/gokit/v2/pgstore"
+	"github.com/yama6a/gokit/v3/pgstore"
 )
 
 func TestList(t *testing.T) {
@@ -47,4 +47,29 @@ func TestList_PassesArgs(t *testing.T) {
 		`SELECT id, name FROM items WHERE id > $1 ORDER BY id`, 1)
 	require.NoError(t, err)
 	require.Equal(t, pgstore.Result[item]{Items: []item{{2, "b"}}, Total: 2}, got)
+}
+
+func TestNewPage(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		offset *int
+		limit  *int
+		want   pgstore.Page
+	}{
+		{name: "both nil", want: pgstore.Page{Limit: 50}},
+		{name: "offset only", offset: new(20), want: pgstore.Page{Offset: 20, Limit: 50}},
+		{name: "limit only", limit: new(10), want: pgstore.Page{Limit: 10}},
+		{name: "both set", offset: new(5), limit: new(10), want: pgstore.Page{Offset: 5, Limit: 10}},
+		{name: "explicit zeros stay", offset: new(0), limit: new(0), want: pgstore.Page{}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			require.Equal(t, tt.want, pgstore.NewPage(tt.offset, tt.limit, 50))
+		})
+	}
 }

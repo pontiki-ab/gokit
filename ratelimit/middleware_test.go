@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"github.com/yama6a/gokit/v2/httpserver"
-	"github.com/yama6a/gokit/v2/ratelimit"
+	"github.com/yama6a/gokit/v3/httpserver"
+	"github.com/yama6a/gokit/v3/ratelimit"
 )
 
 func serve(t *testing.T, h http.Handler, method, ip string) *httptest.ResponseRecorder {

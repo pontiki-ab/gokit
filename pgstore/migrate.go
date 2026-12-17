@@ -11,7 +11,7 @@ import (
 	migrate "github.com/rubenv/sql-migrate"
 	"go.uber.org/zap"
 
-	"github.com/yama6a/gokit/v2/pglock"
+	"github.com/yama6a/gokit/v3/pglock"
 )
 
 // MigrationsDir is the directory of fsys that Migrate reads.

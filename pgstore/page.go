@@ -11,6 +11,21 @@ type Page struct {
 	Limit  int // 0 means no limit
 }
 
+// NewPage builds a Page from optional query parameters. A nil offset is 0 and a nil limit is defaultLimit.
+// An explicit value stays as it is, 0 included.
+func NewPage(offset, limit *int, defaultLimit int) Page {
+	p := Page{Limit: defaultLimit}
+	if offset != nil {
+		p.Offset = *offset
+	}
+
+	if limit != nil {
+		p.Limit = *limit
+	}
+
+	return p
+}
+
 // Result is one page of rows plus the total count without the window.
 type Result[T any] struct {
 	Items []T

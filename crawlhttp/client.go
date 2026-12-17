@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/yama6a/gokit/v2/retryhttp"
+	"github.com/yama6a/gokit/v3/retryhttp"
 )
 
 // Options configures New.

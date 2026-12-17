@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"github.com/yama6a/gokit/v2/linktoken"
+	"github.com/yama6a/gokit/v3/linktoken"
 )
 
 type claims struct {
