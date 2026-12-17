@@ -10,7 +10,7 @@ import (
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 
-	"github.com/yama6a/gokit/v2/zapx"
+	"github.com/yama6a/gokit/v3/zapx"
 )
 
 type syncBuffer struct {

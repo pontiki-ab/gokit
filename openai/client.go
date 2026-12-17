@@ -13,7 +13,7 @@ import (
 
 	"go.uber.org/zap"
 
-	"github.com/yama6a/gokit/v2/httpclient"
+	"github.com/yama6a/gokit/v3/httpclient"
 )
 
 // DefaultBaseURL is the public OpenAI API.

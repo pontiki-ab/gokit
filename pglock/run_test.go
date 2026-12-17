@@ -16,8 +16,8 @@ import (
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest/observer"
 
-	"github.com/yama6a/gokit/v2/pglock"
-	"github.com/yama6a/gokit/v2/pgretry"
+	"github.com/yama6a/gokit/v3/pglock"
+	"github.com/yama6a/gokit/v3/pgretry"
 )
 
 // Same major as the CloudNativePG clusters in offgrid-private.

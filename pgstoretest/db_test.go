@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/yama6a/gokit/v2/pgstoretest"
+	"github.com/yama6a/gokit/v3/pgstoretest"
 )
 
 // Same major as the CloudNativePG clusters in offgrid-private.

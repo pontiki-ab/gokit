@@ -7,9 +7,10 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"go.uber.org/zap"
 
-	"github.com/yama6a/gokit/v2/fault"
-	"github.com/yama6a/gokit/v2/httpserver"
+	"github.com/yama6a/gokit/v3/fault"
+	"github.com/yama6a/gokit/v3/httpserver"
 )
 
 func TestDecodeJSON(t *testing.T) {
@@ -24,6 +25,7 @@ func TestDecodeJSON(t *testing.T) {
 		body       string
 		limit      int64
 		want       body
+		opts       []httpserver.DecodeOption
 		wantStatus int
 	}{
 		{name: "one value", body: `{"name":"a"}`, want: body{Name: "a"}},
@@ -33,6 +35,9 @@ func TestDecodeJSON(t *testing.T) {
 		{name: "trailing garbage", body: `{"name":"a"} x`, wantStatus: http.StatusBadRequest},
 		{name: "broken JSON", body: `{"name":`, wantStatus: http.StatusBadRequest},
 		{name: "empty", body: "", wantStatus: http.StatusBadRequest},
+		{name: "lenient unknown field", body: `{"name":"a","x":1}`, opts: []httpserver.DecodeOption{httpserver.Lenient}, want: body{Name: "a"}},
+		{name: "lenient trailing bytes", body: `{"name":"a"} x`, opts: []httpserver.DecodeOption{httpserver.Lenient}, want: body{Name: "a"}},
+		{name: "lenient broken JSON", body: `{"name":`, opts: []httpserver.DecodeOption{httpserver.Lenient}, wantStatus: http.StatusBadRequest},
 		{name: "over limit", body: `{"name":"abcdef"}`, limit: 5, wantStatus: http.StatusRequestEntityTooLarge},
 	}
 
@@ -46,7 +51,7 @@ func TestDecodeJSON(t *testing.T) {
 			}
 
 			var got body
-			err := httpserver.DecodeJSON(r, &got)
+			err := httpserver.DecodeJSON(r, &got, tt.opts...)
 
 			if tt.wantStatus == 0 {
 				require.NoError(t, err)
@@ -58,6 +63,98 @@ func TestDecodeJSON(t *testing.T) {
 			require.ErrorIs(t, err, fault.ErrMalformed)
 			require.Equal(t, tt.wantStatus, fault.Status(err))
 			require.NotEmpty(t, fault.Detail(err))
+		})
+	}
+}
+
+func TestReadJSON(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name       string
+		body       string
+		wantOK     bool
+		wantStatus int
+	}{
+		{name: "valid", body: `{"name":"a"}`, wantOK: true},
+		{name: "unknown field", body: `{"name":"a","x":1}`, wantStatus: http.StatusBadRequest},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			r := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/things", strings.NewReader(tt.body))
+			rec := httptest.NewRecorder()
+
+			var got struct {
+				Name string `json:"name"`
+			}
+
+			require.Equal(t, tt.wantOK, httpserver.ReadJSON(rec, r, zap.NewNop(), &got))
+
+			if tt.wantOK {
+				require.Equal(t, "a", got.Name)
+				require.Empty(t, rec.Body.String())
+
+				return
+			}
+
+			require.Equal(t, tt.wantStatus, rec.Code)
+			require.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
+			require.Contains(t, rec.Body.String(), `"code":null`)
+		})
+	}
+}
+
+func TestReadJSON_Lenient(t *testing.T) {
+	t.Parallel()
+
+	r := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/", strings.NewReader(`{"name":"a","x":1}`))
+
+	var got struct {
+		Name string `json:"name"`
+	}
+
+	require.True(t, httpserver.ReadJSON(httptest.NewRecorder(), r, zap.NewNop(), &got, httpserver.Lenient))
+	require.Equal(t, "a", got.Name)
+}
+
+func TestReadBody(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name       string
+		body       string
+		limit      int64
+		want       string
+		wantStatus int
+	}{
+		{name: "within limit", body: "abc", want: "abc"},
+		{name: "empty", body: ""},
+		{name: "over limit", body: "abcdef", limit: 5, wantStatus: http.StatusRequestEntityTooLarge},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			r := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/", strings.NewReader(tt.body))
+			if tt.limit > 0 {
+				r.Body = http.MaxBytesReader(httptest.NewRecorder(), r.Body, tt.limit)
+			}
+
+			got, err := httpserver.ReadBody(r)
+
+			if tt.wantStatus == 0 {
+				require.NoError(t, err)
+				require.Equal(t, tt.want, string(got))
+
+				return
+			}
+
+			require.ErrorIs(t, err, fault.ErrMalformed)
+			require.Equal(t, tt.wantStatus, fault.Status(err))
 		})
 	}
 }

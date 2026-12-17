@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/yama6a/gokit/v2/pgstore"
+	"github.com/yama6a/gokit/v3/pgstore"
 )
 
 func TestIsConflict_UniqueViolation(t *testing.T) {

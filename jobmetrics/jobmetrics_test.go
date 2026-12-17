@@ -10,7 +10,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/testutil"
 	"github.com/stretchr/testify/require"
 
-	"github.com/yama6a/gokit/v2/jobmetrics"
+	"github.com/yama6a/gokit/v3/jobmetrics"
 )
 
 func TestObserve(t *testing.T) {

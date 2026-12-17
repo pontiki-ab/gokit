@@ -2,24 +2,35 @@ package httpserver
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
+
+	"github.com/go-chi/chi/v5/middleware"
+	"go.uber.org/zap"
 )
 
 // WriteJSON writes v as application/json with status. It encodes v in full
 // before it writes, so a value that fails to encode never sends a cut-off answer.
-// On an encode failure it writes a 500 problem instead and returns the error.
-func WriteJSON(w http.ResponseWriter, status int, v any) error {
+// On an encode failure it logs ERROR "encode response" and answers a 500 problem.
+// A failed write to the client is dropped, because the client is gone.
+func WriteJSON(w http.ResponseWriter, r *http.Request, logger *zap.Logger, status int, v any) {
 	body, err := json.Marshal(v)
 	if err != nil {
-		WriteProblem(w, Problem{Status: http.StatusInternalServerError})
+		logger.Error("encode response", requestFields(r, err)...)
+		WriteProblem(w, Problem{Status: http.StatusInternalServerError, Instance: r.URL.Path})
 
-		return fmt.Errorf("encode response: %w", err)
+		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_, _ = w.Write(body)
+}
 
-	return nil
+func requestFields(r *http.Request, err error) []zap.Field {
+	return []zap.Field{
+		zap.String("method", r.Method),
+		zap.String("path", r.URL.Path),
+		zap.String("request_id", middleware.GetReqID(r.Context())),
+		zap.Error(err),
+	}
 }

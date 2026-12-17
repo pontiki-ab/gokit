@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/yama6a/gokit/v2/httpclient"
+	"github.com/yama6a/gokit/v3/httpclient"
 )
 
 func send(t *testing.T, h http.HandlerFunc, limit int64) ([]byte, error) {

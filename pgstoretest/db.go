@@ -15,7 +15,7 @@ import (
 	"github.com/yama6a/pgsandbox"
 	"go.uber.org/zap"
 
-	"github.com/yama6a/gokit/v2/pgstore"
+	"github.com/yama6a/gokit/v3/pgstore"
 )
 
 // The blueprint database belongs to one pgsandbox build, and advisory locks are per database, so any key works.

@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
 
-	"github.com/yama6a/gokit/v2/httpserver"
+	"github.com/yama6a/gokit/v3/httpserver"
 )
 
 func do(t *testing.T, h http.Handler, method, path string) *httptest.ResponseRecorder {

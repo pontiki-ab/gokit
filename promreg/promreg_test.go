@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/yama6a/gokit/v2/promreg"
+	"github.com/yama6a/gokit/v3/promreg"
 )
 
 func TestNew(t *testing.T) {

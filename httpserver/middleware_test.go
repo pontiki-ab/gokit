@@ -11,7 +11,7 @@ import (
 	"go.uber.org/zap"
 	"go.uber.org/zap/zaptest/observer"
 
-	"github.com/yama6a/gokit/v2/httpserver"
+	"github.com/yama6a/gokit/v3/httpserver"
 )
 
 func newRouter(logger *zap.Logger) *chi.Mux {

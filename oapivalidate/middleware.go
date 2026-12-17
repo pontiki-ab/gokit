@@ -14,7 +14,7 @@ import (
 	middleware "github.com/oapi-codegen/nethttp-middleware"
 	"go.uber.org/zap"
 
-	"github.com/yama6a/gokit/v2/httpserver"
+	"github.com/yama6a/gokit/v3/httpserver"
 )
 
 // Options configures Middleware.

@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"github.com/yama6a/gokit/v2/fakehttp"
+	"github.com/yama6a/gokit/v3/fakehttp"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zaptest/observer"
 )

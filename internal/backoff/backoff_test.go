@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/yama6a/gokit/v2/internal/backoff"
+	"github.com/yama6a/gokit/v3/internal/backoff"
 )
 
 func TestCeiling(t *testing.T) {

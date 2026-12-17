@@ -3,7 +3,7 @@
 Shared Go packages for yama6a services.
 
 ```bash
-go get github.com/yama6a/gokit/v2@latest
+go get github.com/yama6a/gokit/v3@latest
 ```
 
 | Package | What it does |
@@ -14,10 +14,10 @@ go get github.com/yama6a/gokit/v2@latest
 | `anthropic` | Claude client on `net/http`: Messages API for text with JSON schema output and inline image input, usage and cost per call. |
 | `pgretry` | `*sql.DB` on the pgx driver that retries a failed dial for up to 15 s, for example while a CloudNativePG switchover has no primary. Never retries once a statement may have reached the server. |
 | `pglock` | Postgres session advisory lock. `Acquire` and `Release` for one-off work such as migrations. `Run` keeps a function running while this process holds the lock, so one replica at a time runs a worker loop. |
-| `pgstore` | Postgres code every service store shares: `Open` with dial retry, pool caps and timestamptz in UTC, `Migrate` under an advisory lock, `WithTx`, `Query`, `Collect`, constraint error checks and paged `List`. |
+| `pgstore` | Postgres code every service store shares: `Open` with dial retry, pool caps and timestamptz in UTC, `Migrate` under an advisory lock, `WithTx`, `Query`, `Collect`, constraint error checks and paged `List` with `NewPage`. |
 | `pgstoretest` | Test-only. `NewDB` hands a test its own database, migrated with `pgstore.Migrate`, through `pgsandbox`. |
 | `zapx` | zap logger with JSON on stdout. Cores that redact secret fields, and `WithSink` to add a store such as a database table to an existing logger. |
-| `httpserver` | Root mux with `/healthz`, `/readyz` and `/metrics`, request middleware with panic recovery, bearer auth, CORS, RFC 9457 problems with an optional code, JSON answers, a strict JSON body decoder, server timeouts with defaults, graceful shutdown. |
+| `httpserver` | Root mux with `/healthz`, `/readyz` and `/metrics`, request middleware with panic recovery, bearer auth, CORS, RFC 9457 problems with an optional code, JSON answers, response and error helpers with a logger, a strict JSON body decoder, server timeouts with defaults, graceful shutdown. |
 | `fault` | Error classes such as `ErrNotFound` and `ErrInvalid`, the HTTP status of each, and a client-safe detail text. |
 | `oapivalidate` | Middleware that checks each request against an OpenAPI spec and answers a broken request with a problem. |
 | `crawlhttp` | `*http.Client` of a crawler that reads public web pages: the headers of desktop Chrome on Windows, retries of transport errors, 429 and 5xx with fixed delays, and an optional wait between two requests to one host. |
@@ -160,29 +160,33 @@ err := srv.Run(ctx)
 | `CORS` | `github.com/go-chi/cors` with the given options. It answers a preflight with 204 before later middleware, because a preflight carries no credentials. An empty `AllowedOrigins` with no `AllowOriginFunc` allows no origin, so pass `[]string{"*"}` to allow every origin. |
 | `NotFound`, `MethodNotAllowed`, `BadParameter` | 404, 405 and 400 problems for the chi router and the oapi-codegen parameter binder. |
 | `WriteProblem` | RFC 9457 `application/problem+json` answer. It always sends `detail`, `instance` and `code`, with `null` for an empty value. |
-| `WriteJSON` | Encodes the whole value before it writes. An encode failure answers a 500 problem, never a cut-off 200. |
+| `WriteJSON` | `WriteJSON(w, r, logger, status, v)` encodes the whole value before it writes. An encode failure logs ERROR "encode response" and answers a 500 problem, never a cut-off 200. A failed write to the client is dropped. |
+| `WriteError` | `WriteError(w, r, logger, err, code)` answers with the status of `fault.Status`, the detail of `fault.Detail`, the problem `code` and the request path as `instance`. A 500 logs ERROR "request failed" and sends no detail and no code. Another 5xx logs WARN and sends both. A 4xx logs nothing. A `context.Canceled` error on an ended request context logs nothing. |
 | `BearerAuth`, `BearerToken` | Bearer token check, and the token of an `Authorization: Bearer` header. |
 | `ClientIP` | `Cf-Connecting-Ip`, else the peer address. Use it only behind Cloudflare, because any client can set that header. |
-| `DecodeJSON` | Decodes a body of one JSON value and rejects unknown fields. Every error wraps `fault.ErrMalformed`. |
+| `DecodeJSON` | Decodes a body of one JSON value and rejects unknown fields. Every error wraps `fault.ErrMalformed`. The option `Lenient` accepts unknown fields and bytes after the first value. Use it for a body from a sender you do not control, such as Radarr or Sonarr. |
+| `ReadJSON` | `DecodeJSON`, and on failure a `WriteError` answer with an empty code. It returns false then. |
+| `ReadBody` | Reads the whole body. An error wraps `fault.ErrMalformed`, so a body over an `http.MaxBytesReader` limit stays a 413. |
+
+`WriteJSON` and `WriteError` log with the fields `method`, `path`, `request_id` and `error`.
 
 - When its context ends, `Run` keeps serving for `ShutdownDelay`, 5 s by default. Then it drains for `DrainTimeout`, 20 s by default. Kubernetes removes a terminating pod from the Service at once, but Envoy Gateway sends it requests for a few more seconds. The delay keeps those requests from failing. `/readyz` answers 503 during the delay, but Kubernetes does not wait for that probe. Keep the sum below the pod's `terminationGracePeriodSeconds`, 30 s by default. Tests set `ShutdownDelay: -1` to stop at once.
 - Leave `Options.Ready` nil unless the pod has state of its own that can break, such as a SQLite file on its own volume. Never check Postgres, Redis or another service that every replica shares. When it is down, every pod fails the probe at once, the Service has no endpoints, and the gateway answers 503 for the whole host.
 
 ## fault
 
-A package names its own errors on top of the shared classes. The handler picks the status from the class and shows the client only the detail text.
+A package names its own errors on top of the shared classes. `httpserver.WriteError` picks the status from the class and shows the client only the detail text. An error with no class is a 500 with no detail.
 
 ```go
 var ErrNameTaken = fault.New(fault.ErrConflict, "brand", "name taken")
 
-func (h *Handlers) writeError(w http.ResponseWriter, r *http.Request, err error) {
-	status := fault.Status(err) // ErrNameTaken: 409
-	if status == http.StatusInternalServerError {
-		h.logger.Error("request failed", zap.Error(err)) // logs "brand: name taken"
-		httpserver.WriteProblem(w, httpserver.Problem{Status: status, Instance: r.URL.Path})
+func (h *Handlers) create(w http.ResponseWriter, r *http.Request) {
+	brand, err := h.svc.Create(r.Context())
+	if err != nil {
+		httpserver.WriteError(w, r, h.logger, err, "brand_failed") // ErrNameTaken: 409, detail "name taken"
 		return
 	}
-	httpserver.WriteProblem(w, httpserver.Problem{Status: status, Detail: fault.Detail(err), Instance: r.URL.Path}) // "name taken"
+	httpserver.WriteJSON(w, r, h.logger, http.StatusCreated, brand)
 }
 ```
 
@@ -292,6 +296,7 @@ func TestUsers(t *testing.T) {
 - `Open` pings for up to 30 s, which outlasts a CloudNativePG switchover. Open and idle connections are both capped at `maxConns`.
 - `Open` scans every timestamptz in UTC. Tests that compare whole structs build their times in `time.UTC`.
 - `Migrate` holds one connection for the lock while sql-migrate runs on a second. It logs INFO "migrations applied" with `count`.
+- `NewPage(offset, limit, defaultLimit)` builds a `Page` from optional query parameters. A nil offset is 0, a nil limit is `defaultLimit`, and an explicit value stays as it is, 0 included.
 - `Page.Limit` 0 means no limit. `List` counts all rows in a second query.
 - `IsConflict` covers unique, foreign key and exclusion violations: 23505, 23503 and 23P01. Each service maps it to its own error.
 - `pgstoretest.NewDB` migrates one template database per set of migration files. Each test gets a copy of it. `pgsandbox` needs `PGSANDBOX_DSN` or a Docker daemon.
@@ -338,10 +343,10 @@ A breaking change ships like this:
 
 - One major release holds a whole batch of breaking changes, so each consumer changes its imports once per batch.
 - A major bump also changes the module path. `v3` needs `module github.com/yama6a/gokit/v3` in `go.mod` and new import paths, or `go get` rejects the tag.
-- Prepare one PR per consumer before the major merges. Each consumer then moves as soon as the tag exists. This search lists the consumers:
+- Prepare one PR per consumer before the major merges. Each consumer then moves as soon as the tag exists. This search lists the consumers of every version:
 
   ```bash
-  gh search code --owner yama6a 'github.com/yama6a/gokit/v2' --filename go.mod
+  gh search code --owner yama6a 'github.com/yama6a/gokit' --filename go.mod
   ```
 
 - Turn off Renovate auto-merge for that bump. The gha Renovate workflow merges a major PR when its Copilot check answers SAFE. Close any gokit major PR that Renovate opens in a consumer, and merge the prepared PR instead.
