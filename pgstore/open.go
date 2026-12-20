@@ -13,7 +13,7 @@ import (
 	"github.com/jackc/pgx/v5/stdlib"
 	"go.uber.org/zap"
 
-	"github.com/yama6a/gokit/v3/pgretry"
+	"github.com/pontiki-ab/gokit/v3/pgretry"
 )
 
 const (

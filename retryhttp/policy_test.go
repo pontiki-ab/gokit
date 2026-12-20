@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/yama6a/gokit/v3/retryhttp"
+	"github.com/pontiki-ab/gokit/v3/retryhttp"
 )
 
 func TestPolicyFrom(t *testing.T) {

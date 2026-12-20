@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/pontiki-ab/gokit/v3/ratelimit"
 	"github.com/stretchr/testify/require"
-	"github.com/yama6a/gokit/v3/ratelimit"
 )
 
 func policy(rule, window string, quota, count int, reset time.Duration) ratelimit.Policy {

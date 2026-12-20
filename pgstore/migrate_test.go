@@ -12,7 +12,7 @@ import (
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest/observer"
 
-	"github.com/yama6a/gokit/v3/pgstore"
+	"github.com/pontiki-ab/gokit/v3/pgstore"
 )
 
 const lockKey int64 = 5_118_276_640_931_209

@@ -7,11 +7,11 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
+	"github.com/pontiki-ab/gokit/v3/ratelimit"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
-	"github.com/yama6a/gokit/v3/ratelimit"
 	"go.uber.org/zap"
 )
 

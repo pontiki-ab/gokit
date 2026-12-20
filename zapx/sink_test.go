@@ -12,7 +12,7 @@ import (
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 
-	"github.com/yama6a/gokit/v3/zapx"
+	"github.com/pontiki-ab/gokit/v3/zapx"
 )
 
 type fakeSink struct {

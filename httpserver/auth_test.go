@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/yama6a/gokit/v3/httpserver"
+	"github.com/pontiki-ab/gokit/v3/httpserver"
 )
 
 func TestBearerAuth(t *testing.T) {
