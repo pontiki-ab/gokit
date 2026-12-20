@@ -15,7 +15,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/yama6a/gokit/v3/retryhttp"
+	"github.com/pontiki-ab/gokit/v3/retryhttp"
 )
 
 var epoch = time.Date(2026, 10, 21, 12, 0, 0, 0, time.UTC)

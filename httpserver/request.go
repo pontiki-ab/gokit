@@ -11,7 +11,7 @@ import (
 
 	"go.uber.org/zap"
 
-	"github.com/yama6a/gokit/v3/fault"
+	"github.com/pontiki-ab/gokit/v3/fault"
 )
 
 // DecodeOption changes how DecodeJSON and ReadJSON read a body.

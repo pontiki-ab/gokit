@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/yama6a/gokit/v3/internal/httpbody"
-	"github.com/yama6a/gokit/v3/retryhttp"
+	"github.com/pontiki-ab/gokit/v3/internal/httpbody"
+	"github.com/pontiki-ab/gokit/v3/retryhttp"
 )
 
 var (

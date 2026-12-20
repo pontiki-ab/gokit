@@ -19,7 +19,7 @@ import (
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest/observer"
 
-	"github.com/yama6a/gokit/v3/internal/backoff"
+	"github.com/pontiki-ab/gokit/v3/internal/backoff"
 )
 
 var epoch = time.Date(2026, 10, 28, 12, 0, 0, 0, time.UTC)

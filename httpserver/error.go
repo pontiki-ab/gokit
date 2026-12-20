@@ -7,7 +7,7 @@ import (
 
 	"go.uber.org/zap"
 
-	"github.com/yama6a/gokit/v3/fault"
+	"github.com/pontiki-ab/gokit/v3/fault"
 )
 
 // WriteError answers err as a problem with the status of fault.Status(err), the client-safe fault.Detail(err)

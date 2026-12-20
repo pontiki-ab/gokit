@@ -3,7 +3,7 @@
 Shared Go packages for yama6a services.
 
 ```bash
-go get github.com/yama6a/gokit/v3@latest
+go get github.com/pontiki-ab/gokit/v3@latest
 ```
 
 | Package | What it does |
@@ -343,11 +343,11 @@ Renovate merges minor and patch bumps of gokit in every consumer once CI passes,
 A breaking change ships like this:
 
 - One major release holds a whole batch of breaking changes, so each consumer changes its imports once per batch.
-- A major bump also changes the module path. `v3` needs `module github.com/yama6a/gokit/v3` in `go.mod` and new import paths, or `go get` rejects the tag.
+- A major bump also changes the module path. `v3` needs `module github.com/pontiki-ab/gokit/v3` in `go.mod` and new import paths, or `go get` rejects the tag.
 - Prepare one PR per consumer before the major merges. Each consumer then moves as soon as the tag exists. This search lists the consumers of every version:
 
   ```bash
-  gh search code --owner yama6a 'github.com/yama6a/gokit' --filename go.mod
+  gh search code --owner yama6a 'github.com/pontiki-ab/gokit' --filename go.mod
   ```
 
 - Turn off Renovate auto-merge for that bump. The gha Renovate workflow merges a major PR when its Copilot check answers SAFE. Close any gokit major PR that Renovate opens in a consumer, and merge the prepared PR instead.

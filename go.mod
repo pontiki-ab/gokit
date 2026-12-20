@@ -1,4 +1,4 @@
-module github.com/yama6a/gokit/v3
+module github.com/pontiki-ab/gokit/v3
 
 go 1.27.5
 
