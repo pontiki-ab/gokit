@@ -10,8 +10,8 @@ import (
 	"testing/synctest"
 	"time"
 
+	"github.com/pontiki-ab/pgsandbox"
 	"github.com/stretchr/testify/require"
-	"github.com/yama6a/pgsandbox"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest/observer"

@@ -1,6 +1,6 @@
 GO_LINT_CONFIG     ?= .build/golangci.yaml
-CANONICAL_LINT_URL := https://raw.githubusercontent.com/yama6a/gha/v2/.golangci.yaml
-GOVULNCHECK_URL    := https://raw.githubusercontent.com/yama6a/gha/v2/scripts/govulncheck.sh
+CANONICAL_LINT_URL := https://raw.githubusercontent.com/pontiki-ab/gha/v2/.golangci.yaml
+GOVULNCHECK_URL    := https://raw.githubusercontent.com/pontiki-ab/gha/v2/scripts/govulncheck.sh
 
 .PHONY: lint-config generate fmt fmt-check lint vet test cover vuln tidy tidy-check \
 	generate-check mod image ci

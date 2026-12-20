@@ -5,8 +5,3 @@ linters:
       - path: (^|/)(openai|gemini|anthropic)/
         linters:
           - tagliatelle
-  settings:
-    wrapcheck:
-      # The shared config still lists the old yama6a path. Remove this after gha moves.
-      ignore-package-globs:
-        - github.com/pontiki-ab/gokit/**

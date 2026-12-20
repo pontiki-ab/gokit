@@ -11,8 +11,8 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/pontiki-ab/pgsandbox"
 	"github.com/stretchr/testify/require"
-	"github.com/yama6a/pgsandbox"
 	"go.uber.org/zap"
 
 	"github.com/pontiki-ab/gokit/v3/pgstore"

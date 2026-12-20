@@ -347,7 +347,7 @@ A breaking change ships like this:
 - Prepare one PR per consumer before the major merges. Each consumer then moves as soon as the tag exists. This search lists the consumers of every version:
 
   ```bash
-  gh search code --owner yama6a 'github.com/pontiki-ab/gokit' --filename go.mod
+  gh search code --owner pontiki-ab 'github.com/pontiki-ab/gokit' --filename go.mod
   ```
 
 - Turn off Renovate auto-merge for that bump. The gha Renovate workflow merges a major PR when its Copilot check answers SAFE. Close any gokit major PR that Renovate opens in a consumer, and merge the prepared PR instead.
