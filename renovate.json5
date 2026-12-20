@@ -1,8 +1,8 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: [
-    "github>yama6a/gha:default.json5",
-    "github>yama6a/gha:go.json5",
+    "github>pontiki-ab/gha:default.json5",
+    "github>pontiki-ab/gha:go.json5",
   ],
   // ci.yaml fails a PR without a release label. A dependency bump changes no API or behaviour.
   labels: ["patch"],
