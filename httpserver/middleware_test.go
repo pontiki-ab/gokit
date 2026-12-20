@@ -1,6 +1,7 @@
 package httpserver_test
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -79,6 +80,40 @@ func TestRequestLogger_LogsRoutePattern(t *testing.T) {
 			require.Equal(t, tt.want, entries[0].ContextMap()["route"])
 		})
 	}
+}
+
+type innerKey struct{}
+
+func TestAddLogFields(t *testing.T) {
+	t.Parallel()
+
+	core, logs := observer.New(zap.InfoLevel)
+	r := chi.NewRouter()
+	r.Use(httpserver.Middleware(zap.New(core))...)
+	r.Use(func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			httpserver.AddLogFields(r.Context(), zap.Int("api_key_id", 7))
+			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), innerKey{}, "inner")))
+		})
+	})
+	r.Get("/hello", func(_ http.ResponseWriter, r *http.Request) {
+		httpserver.AddLogFields(r.Context(), zap.String("plan", "full"))
+	})
+
+	r.ServeHTTP(httptest.NewRecorder(), newRequest(t, http.MethodGet, "/hello"))
+
+	entries := logs.All()
+	require.Len(t, entries, 1)
+	fields := entries[0].ContextMap()
+	require.EqualValues(t, 7, fields["api_key_id"])
+	require.Equal(t, "full", fields["plan"])
+	require.Equal(t, "/hello", fields["path"])
+}
+
+func TestAddLogFields_OutsideMiddleware(t *testing.T) {
+	t.Parallel()
+
+	require.NotPanics(t, func() { httpserver.AddLogFields(t.Context(), zap.Int("api_key_id", 7)) })
 }
 
 func TestMiddleware_GeneratesRequestID(t *testing.T) {
