@@ -1,6 +1,6 @@
 # gokit
 
-Shared Go packages for the yama6a services. Module `github.com/pontiki-ab/gokit/v3`, Go 1.27, no binary. Read [README.md](README.md) first. It holds the rules a caller of each package must know, and the release policy.
+Shared Go packages for the pontiki-ab services. Module `github.com/pontiki-ab/gokit/v3`, Go 1.27, no binary. Read [README.md](README.md) first. It holds the rules a caller of each package must know, and the release policy.
 
 ## Layout
 

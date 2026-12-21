@@ -1,6 +1,6 @@
 # gokit
 
-Shared Go packages for yama6a services.
+Shared Go packages for pontiki-ab services.
 
 ```bash
 go get github.com/pontiki-ab/gokit/v3@latest
