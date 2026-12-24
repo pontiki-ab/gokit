@@ -225,7 +225,7 @@ r.Use(oapivalidate.Middleware(spec, oapivalidate.Options{Prefix: "/api", Logger:
 | Unknown path | 404 | `no such route` |
 | Body value that breaks a schema rule, such as `pattern`, `minimum`, `enum` or `additionalProperties` | 422 | first line of the validator error |
 | Any other break, such as JSON that does not parse, a missing property, a wrong type or a bad parameter | 400 | first line of the validator error |
-| Validator failure | 500 | none, logged at ERROR |
+| Validator failure | 500 | none, logged at ERROR unless the client hung up |
 
 - It skips the security requirements of the spec. Authentication runs as its own middleware.
 - It never writes schema defaults into the request, so a handler sees the bytes the client sent.

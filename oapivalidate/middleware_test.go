@@ -1,16 +1,20 @@
 package oapivalidate_test
 
 import (
+	"bufio"
 	"encoding/json"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
+	"go.uber.org/zap/zaptest/observer"
 
 	"github.com/pontiki-ab/gokit/v3/httpserver"
 	"github.com/pontiki-ab/gokit/v3/oapivalidate"
@@ -119,7 +123,7 @@ func TestMiddleware_KeepsBody(t *testing.T) {
 		gotBody []byte
 	)
 
-	h := mustMiddleware(t)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	h := newMiddleware(t, zap.NewNop())(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath = r.URL.Path
 		gotBody, _ = io.ReadAll(r.Body)
 		w.WriteHeader(http.StatusNoContent)
@@ -133,6 +137,50 @@ func TestMiddleware_KeepsBody(t *testing.T) {
 	require.JSONEq(t, body, string(gotBody), "the color default must not reach the handler")
 }
 
+// The validator reads the body for the security rules first, so it takes the broken connection for a failure of its own.
+func TestMiddleware_BrokenConnection(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		stop func(conn *net.TCPConn) error
+	}{
+		{name: "body ends too early", stop: (*net.TCPConn).CloseWrite},
+		{name: "body never ends", stop: func(*net.TCPConn) error { return nil }},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			core, logs := observer.New(zap.DebugLevel)
+			server := httptest.NewUnstartedServer(newMiddleware(t, zap.New(core))(http.NotFoundHandler()))
+			server.Config.ReadTimeout = 200 * time.Millisecond
+			server.Start()
+			t.Cleanup(server.Close)
+
+			conn, err := new(net.Dialer).DialContext(t.Context(), "tcp", server.Listener.Addr().String())
+			require.NoError(t, err)
+			t.Cleanup(func() { _ = conn.Close() })
+
+			_, err = io.WriteString(conn, "POST /api/items HTTP/1.1\r\nHost: test\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{")
+			require.NoError(t, err)
+
+			tcp, ok := conn.(*net.TCPConn)
+			require.True(t, ok)
+			require.NoError(t, tt.stop(tcp))
+
+			res, err := http.ReadResponse(bufio.NewReader(conn), nil)
+			require.NoError(t, err)
+
+			defer res.Body.Close()
+
+			require.Equal(t, http.StatusInternalServerError, res.StatusCode)
+			require.Empty(t, logs.All())
+		})
+	}
+}
+
 func newHandler(t *testing.T) http.Handler {
 	t.Helper()
 
@@ -140,7 +188,7 @@ func newHandler(t *testing.T) http.Handler {
 		w.WriteHeader(http.StatusNoContent)
 	})
 
-	validate := mustMiddleware(t)(next)
+	validate := newMiddleware(t, zap.NewNop())(next)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		r.Body = http.MaxBytesReader(w, r.Body, 64)
@@ -148,14 +196,14 @@ func newHandler(t *testing.T) http.Handler {
 	})
 }
 
-func mustMiddleware(t *testing.T) func(http.Handler) http.Handler {
+func newMiddleware(t *testing.T, logger *zap.Logger) func(http.Handler) http.Handler {
 	t.Helper()
 
 	doc, err := openapi3.NewLoader().LoadFromData([]byte(spec))
 	require.NoError(t, err)
 	require.NoError(t, doc.Validate(t.Context()))
 
-	return oapivalidate.Middleware(doc, oapivalidate.Options{Prefix: "/api", Logger: zap.NewNop()})
+	return oapivalidate.Middleware(doc, oapivalidate.Options{Prefix: "/api", Logger: logger})
 }
 
 func newRequest(t *testing.T, method, path, body string) *http.Request {

@@ -21,7 +21,7 @@ import (
 type Options struct {
 	// Prefix is the path prefix that the paths of the spec leave out, such as "/api".
 	Prefix string
-	// Logger logs a validator failure that answers 500.
+	// Logger logs a validator failure that answers 500, unless the client hung up.
 	Logger *zap.Logger
 }
 
@@ -61,7 +61,11 @@ func writeProblem(w http.ResponseWriter, r *http.Request, err error, status int,
 	case status == http.StatusBadRequest:
 		httpserver.WriteProblem(w, httpserver.Problem{Status: http.StatusBadRequest, Detail: detail, Instance: r.URL.Path})
 	default:
-		logger.Error("validate request", zap.String("path", r.URL.Path), zap.Error(err))
+		// net/http ends the context when it cannot read the rest of the body.
+		if r.Context().Err() == nil {
+			logger.Error("validate request", zap.String("path", r.URL.Path), zap.Error(err))
+		}
+
 		httpserver.WriteProblem(w, httpserver.Problem{Status: http.StatusInternalServerError, Instance: r.URL.Path})
 	}
 }
