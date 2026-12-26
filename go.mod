@@ -11,7 +11,7 @@ require (
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/jackc/pgx/v5 v5.14.0
 	github.com/oapi-codegen/nethttp-middleware v1.3.1
-	github.com/pontiki-ab/pgsandbox v0.5.0
+	github.com/pontiki-ab/pgsandbox v0.5.1
 	github.com/prometheus/client_golang v1.25.0
 	github.com/redis/go-redis/v9 v9.24.1
 	github.com/rubenv/sql-migrate v1.8.1
