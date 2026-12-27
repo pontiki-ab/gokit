@@ -19,7 +19,7 @@ jobs:
     name: release label
     runs-on: ubuntu-26.04-arm
     steps:
-      - uses: pontiki-ab/gha/.github/actions/release-label@v2
+      - uses: pontiki-ab/gha/.github/actions/release-label@360f8fbe04454d21779953298149d9864905bc27 # v2.1.0
 
   go:
-    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@v2
+    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@360f8fbe04454d21779953298149d9864905bc27 # v2.1.0
