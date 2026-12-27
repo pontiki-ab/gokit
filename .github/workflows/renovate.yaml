@@ -20,13 +20,15 @@ on:
 
 jobs:
   renovate:
-    uses: pontiki-ab/gha/.github/workflows/renovate.yaml@360f8fbe04454d21779953298149d9864905bc27 # v2.1.0
+    uses: pontiki-ab/gha/.github/workflows/renovate.yaml@v2
     permissions:
       contents: read # Renovate uses RENOVATE_TOKEN, not GITHUB_TOKEN
     with:
       log-level: ${{ inputs.logLevel || 'info' }}
       dry-run: ${{ inputs.dryRun || false }}
-      runner: ${{ vars.RENOVATE_RUNNER }} # org or repo variable. Unset runs on GitHub's runners
-      image-mirror: ${{ vars.RENOVATE_IMAGE_MIRROR }} # org or repo variable. Unset pulls from ghcr.io
+      runner: ${{ vars.AMD64_RUNNER }} # org or repo variable. Unset runs on GitHub's runners
+      # The mirror runs in the cluster, so only an offgrid- runner set reaches it. A hosted label in
+      # AMD64_RUNNER pulls from ghcr.io.
+      image-mirror: ${{ startsWith(vars.AMD64_RUNNER, 'offgrid-') && vars.RENOVATE_IMAGE_MIRROR || '' }}
     secrets:
       RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
