@@ -17,6 +17,9 @@ permissions:
 
 jobs:
   release:
-    uses: pontiki-ab/gha/.github/workflows/semver-release.yaml@173eda1bef84f8de9c91305de587ab16fd5c02f4 # v2.3.0
+    uses: pontiki-ab/gha/.github/workflows/semver-release.yaml@4ef99a1deca124d06971e6c1dde1e48e07274380 # v2.7.0
     with:
       tag-prefix: v
+      app-client-id: ${{ vars.DEPLOY_APP_CLIENT_ID }}
+    secrets:
+      DEPLOY_APP_PRIVATE_KEY: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}
