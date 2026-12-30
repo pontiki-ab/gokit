@@ -20,7 +20,7 @@ on:
 
 jobs:
   renovate:
-    uses: pontiki-ab/gha/.github/workflows/renovate.yaml@05de51eba51e11dfaf7af2b16b79be6551d819ae # v2.6.0
+    uses: pontiki-ab/gha/.github/workflows/renovate.yaml@f24bd599b11c086fde5162e8d565be9c7029e945 # v2.9.0
     permissions:
       contents: read # Renovate uses the app token, not GITHUB_TOKEN
     with:
